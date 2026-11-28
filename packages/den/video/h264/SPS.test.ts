@@ -199,6 +199,20 @@ describe("SPS", () => {
     expect(sps.MIME()).toBe("avc1.64001E");
   });
 
+  it("Places constraint_set4 and constraint_set5 in the codec string as the SPS sends them", () => {
+    // High profile SPS whose constraint byte 0x0C sets constraint_set4 and constraint_set5
+    const NALU = [
+      0x67, 0x64, 0x0c, 0x20, 0xac, 0x2c, 0xa5, 0x01, 0x40, 0x16, 0xe9, 0xa8, 0x00, 0x00, 0x2a,
+      0x00, 0x00, 0x03, 0x00, 0x02, 0x00, 0x00, 0x03, 0x00, 0x79, 0x1e, 0x11, 0x08, 0xcb,
+    ];
+    const sps = new SPS(new Uint8Array(NALU));
+
+    expect(sps.constraint_set4_flag).toBe(1);
+    expect(sps.constraint_set5_flag).toBe(1);
+    expect(sps.profileCompatibility()).toBe(0x0c);
+    expect(sps.MIME()).toBe("avc1.640C20");
+  });
+
   describe("SPS > profile_idc parsing", () => {
     it.each([
       [66, "BASELINE"],
